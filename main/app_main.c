@@ -18,7 +18,7 @@ volatile uint32_t step_count = 0;
 
 extern App watchface_app;
 
-static ScreenManager sm;
+ScreenManager g_screen_manager;
 
 void app_main(void) {
 	ESP_ERROR_CHECK(bsp_i2c_init());
@@ -52,12 +52,12 @@ void app_main(void) {
 	lv_indev_t *touch = bsp_display_get_input_dev();
 	ESP_LOGI(TAG, "Touch device: %s", touch ? "FOUND" : "NOT FOUND");
 
-	screen_manager_init(&sm);
+	screen_manager_init(&g_screen_manager);
 
 	bsp_display_lock(0);
-	screen_manager_push(&sm, &watchface_app);
+	screen_manager_push(&g_screen_manager, &watchface_app);
 	bsp_display_unlock();
 
 	// Drive on_tick periodically — separate small task, not blocking app_main
-	xTaskCreate(ui_tick_task, "ui_tick", 4096, &sm, 2, NULL);
+	xTaskCreate(ui_tick_task, "ui_tick", 4096, &g_screen_manager, 2, NULL);
 }

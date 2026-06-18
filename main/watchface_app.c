@@ -1,4 +1,7 @@
 #include "app.h"
+#include "app_launcher.h"
+#include "indev/lv_indev.h"
+#include "screen_manager.h"
 #include "esp_log.h"
 #include "pcf85063a.h"
 #include "sensors.h"
@@ -10,6 +13,16 @@ typedef struct {
 } WatchFaceState;
 
 static WatchFaceState wf_state;
+
+static const char *TAG = "WatchFace";
+
+static void watchface_gesture_cb(lv_event_t *e) {
+	ESP_LOGI(TAG, "Retrieve gesture event");
+	lv_dir_t dir = lv_indev_get_gesture_dir(lv_indev_active());
+	if (dir == LV_DIR_TOP) {
+		screen_manager_push(&g_screen_manager, &applauncher_app);
+	}
+}
 
 static void watchface_on_enter(App *self) {
 	WatchFaceState *s = (WatchFaceState *)self->state;
@@ -25,6 +38,11 @@ static void watchface_on_enter(App *self) {
 	s->steps_label = lv_label_create(s->screen);
 	lv_obj_align(s->steps_label, LV_ALIGN_CENTER, 0, 30);
 	lv_label_set_text(s->steps_label, "0 Steps");
+
+	// Enable gesture detection and listen for swipe-up
+	lv_obj_add_flag(s->screen, LV_OBJ_FLAG_CLICKABLE);
+	lv_obj_remove_flag(s->screen, LV_OBJ_FLAG_SCROLLABLE);
+	lv_obj_add_event_cb(s->screen, watchface_gesture_cb, LV_EVENT_GESTURE, NULL);
 }
 
 static void watchface_on_tick(App *self) {

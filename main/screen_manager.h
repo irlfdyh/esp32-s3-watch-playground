@@ -8,6 +8,8 @@ typedef struct {
     int top;   // -1 means empty
 } ScreenManager;
 
+extern ScreenManager g_screen_manager;
+
 void screen_manager_init(ScreenManager *sm);
 void screen_manager_push(ScreenManager *sm, App *app);
 void screen_manager_pop(ScreenManager *sm);
