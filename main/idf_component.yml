@@ -1,6 +1,10 @@
 dependencies:
   waveshare/esp32_s3_touch_amoled_2_06:
-    version: "*"
+    version: "2.0.0"
   lvgl/lvgl:
     version: "^9.5"
     public: true
+  waveshare/qmi8658:
+    version: "2.0.0"
+  waveshare/pcf85063a:
+    version: "2.0.0"
