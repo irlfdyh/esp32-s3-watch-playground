@@ -1,0 +1,17 @@
+---
+Language: Cpp
+BasedOnStyle: Linux
+
+# Custom sizes requested
+IndentWidth: 4
+TabWidth: 4
+
+# Linux Kernel essence rules
+UseTab: Always               # Uses real tab characters. Change to 'Never' if you prefer 4 spaces.
+PointerAlignment: Right      # Formats as 'char *ptr;' instead of 'char* ptr;'
+IndentCaseLabels: false      # 'case' aligns directly under 'switch'
+ColumnLimit: 100             # Linux defaults to 80, but 100 is much friendlier for ESP-IDF's long function names
+
+# Brace rules (K&R style)
+BreakBeforeBraces: Linux     # Braces attach to 'if/for/while', but break onto a new line for functions
+AllowShortIfStatementsOnASingleLine: false
