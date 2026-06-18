@@ -1,0 +1,47 @@
+# ==========================================
+# ESP-IDF Core Build Artifacts
+# ==========================================
+# The main build output folder (contains binaries, object files, and map files)
+build/
+
+# The runtime sdkconfig file (contains host-specific paths and local configs)
+sdkconfig
+sdkconfig.old
+
+# ==========================================
+# ESP Component Manager (ESP-IDF v5.x+)
+# ==========================================
+# External components downloaded automatically from the Espressif Registry
+managed_components/
+
+# Optional: Ignore the lock file if you always want the absolute latest dependencies.
+# Otherwise, comment this out to commit it and lock dependency versions for your team.
+dependencies.lock
+
+# ==========================================
+# IDEs and Text Editors
+# ==========================================
+# VS Code configuration and IntelliSense caches
+.vscode/
+.clangd/
+.ccls-cache/
+
+# CLion / CMake template files
+.idea/
+cmake-build-*/
+
+# ==========================================
+# Python & Testing Cache
+# ==========================================
+**/__pycache__/
+*.pyc
+.pytest_cache/
+pytest_embedded_log/
+app_info_*.txt
+size_info_*.txt
+
+# ==========================================
+# System Files
+# ==========================================
+.DS_Store
+Thumbs.db
