@@ -30,6 +30,9 @@ dependencies.lock
 .idea/
 cmake-build-*/
 
+# Zed
+.zed
+
 # ==========================================
 # Python & Testing Cache
 # ==========================================
