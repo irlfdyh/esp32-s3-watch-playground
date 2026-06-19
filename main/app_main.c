@@ -3,6 +3,7 @@
 #include "esp32_s3_touch_amoled_2_06.h"
 #include "esp_err.h"
 #include "esp_log.h"
+#include "misc/lv_color.h"
 #include "pcf85063a.h"
 #include "qmi8658.h"
 #include "screen_manager.h"

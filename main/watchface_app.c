@@ -1,9 +1,13 @@
 #include "app.h"
 #include "app_launcher.h"
-#include "indev/lv_indev.h"
-#include "screen_manager.h"
+#include "core/lv_obj_style.h"
+#include "core/lv_obj_style_gen.h"
+#include "display/lv_display.h"
 #include "esp_log.h"
+#include "indev/lv_indev.h"
+#include "misc/lv_color.h"
 #include "pcf85063a.h"
+#include "screen_manager.h"
 #include "sensors.h"
 
 typedef struct {
@@ -29,13 +33,16 @@ static void watchface_on_enter(App *self) {
 
 	s->screen = lv_obj_create(NULL);
 	lv_screen_load(s->screen);
+	lv_obj_set_style_bg_color(s->screen, lv_color_black(), LV_PART_MAIN);
 
 	s->time_label = lv_label_create(s->screen);
 	lv_obj_set_style_text_font(s->time_label, &lv_font_montserrat_28, 0);
+	lv_obj_set_style_text_color(s->time_label, lv_color_white(), 0);
 	lv_obj_align(s->time_label, LV_ALIGN_CENTER, 0, -20);
 	lv_label_set_text(s->time_label, "--:--");
 
 	s->steps_label = lv_label_create(s->screen);
+	lv_obj_set_style_text_color(s->steps_label, lv_color_white(), 0);
 	lv_obj_align(s->steps_label, LV_ALIGN_CENTER, 0, 30);
 	lv_label_set_text(s->steps_label, "0 Steps");
 
@@ -66,7 +73,10 @@ static void watchface_on_exit(App *self) {
 }
 
 static void watchface_on_pause(App *self) { /* nothing needed yet */ }
-static void watchface_on_resume(App *self) { /* nothing needed yet */ }
+static void watchface_on_resume(App *self) {
+	WatchFaceState *s = (WatchFaceState *)self->state;
+	lv_scr_load(s->screen);
+}
 
 static const AppVTable watchface_vtable = {
     .on_enter = watchface_on_enter,
