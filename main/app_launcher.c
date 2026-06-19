@@ -1,7 +1,12 @@
 #include "app_launcher.h"
+#include "core/lv_obj_pos.h"
+#include "display/lv_display.h"
+#include "esp32_s3_touch_amoled_2_06.h"
 #include "esp_log.h"
 #include "lv_api_map_v8.h"
 #include "screen_manager.h"
+#include "settings_app.h"
+#include <string.h>
 
 static const char *TAG = "Launcher";
 
@@ -11,23 +16,24 @@ typedef struct {
 
 static LauncherState launcher_state;
 
-static void back_btn_cb(lv_event_t *e) {
-    screen_manager_pop(&g_screen_manager);
-}
+static void back_btn_cb(lv_event_t *e) { screen_manager_pop(&g_screen_manager); }
 
 static void icon_placeholder_cb(lv_event_t *e) {
-    // Wire real apps here later — for now just log the tap
-    lv_obj_t *btn = lv_event_get_target(e);
-    const char *label_text = lv_label_get_text(lv_obj_get_child(btn, 0));
-    ESP_LOGI(TAG, "Tapped icon: %s", label_text);
-}
+	lv_obj_t *btn = lv_event_get_target(e);
+	const char *label_text = lv_label_get_text(lv_obj_get_child(btn, 0));
 
+	if (strcmp(label_text, "Settings") == 0) {
+		screen_manager_push(&g_screen_manager, &settings_app);
+	} else {
+		ESP_LOGI(TAG, "Tapped icon: %s", label_text);
+	}
+}
 
 static void applauncher_on_enter(App *self) {
 	LauncherState *s = (LauncherState *)self->state;
 
 	s->screen = lv_obj_create(NULL);
-	lv_scr_load(s->screen);
+	lv_obj_set_style_bg_color(s->screen, lv_color_black(), LV_PART_MAIN);
 
 	// Simple grid: a few placeholder app icons
 	static const char *icon_names[] = {"Steps", "Battery", "Clock", "Settings"};
@@ -57,6 +63,8 @@ static void applauncher_on_enter(App *self) {
 	lv_obj_t *back_lbl = lv_label_create(back_btn);
 	lv_label_set_text(back_lbl, "Back");
 	lv_obj_center(back_lbl);
+
+	lv_screen_load(s->screen);
 }
 
 static void applauncher_on_exit(App *self) {
@@ -65,7 +73,10 @@ static void applauncher_on_exit(App *self) {
 }
 
 static void applauncher_on_pause(App *self) {}
-static void applauncher_on_resume(App *self) {}
+static void applauncher_on_resume(App *self) {
+	LauncherState *s = (LauncherState *)self->state;
+	lv_screen_load(s->screen);
+}
 static void applauncher_on_tick(App *self) {}
 
 static const AppVTable applauncher_vtable = {

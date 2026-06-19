@@ -3,7 +3,6 @@
 #include "esp32_s3_touch_amoled_2_06.h"
 #include "esp_err.h"
 #include "esp_log.h"
-#include "misc/lv_color.h"
 #include "pcf85063a.h"
 #include "qmi8658.h"
 #include "screen_manager.h"
@@ -18,8 +17,6 @@ pcf85063a_dev_t rtc_dev;
 volatile uint32_t step_count = 0;
 
 extern App watchface_app;
-
-ScreenManager g_screen_manager;
 
 void app_main(void) {
 	ESP_ERROR_CHECK(bsp_i2c_init());
@@ -54,10 +51,7 @@ void app_main(void) {
 	ESP_LOGI(TAG, "Touch device: %s", touch ? "FOUND" : "NOT FOUND");
 
 	screen_manager_init(&g_screen_manager);
-
-	bsp_display_lock(0);
 	screen_manager_push(&g_screen_manager, &watchface_app);
-	bsp_display_unlock();
 
 	// Drive on_tick periodically — separate small task, not blocking app_main
 	xTaskCreate(ui_tick_task, "ui_tick", 4096, &g_screen_manager, 2, NULL);
