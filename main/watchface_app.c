@@ -5,6 +5,7 @@
 #include "display/lv_display.h"
 #include "esp_log.h"
 #include "indev/lv_indev.h"
+#include "lv_api_map_v8.h"
 #include "misc/lv_color.h"
 #include "pcf85063a.h"
 #include "screen_manager.h"
@@ -71,7 +72,7 @@ static void watchface_on_tick(App *self) {
 
 static void watchface_on_exit(App *self) {
 	WatchFaceState *s = (WatchFaceState *)self->state;
-	lv_obj_del(s->screen);
+	lv_obj_del_async(s->screen);
 }
 
 static void watchface_on_pause(App *self) { /* nothing needed yet */ }

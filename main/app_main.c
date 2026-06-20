@@ -1,5 +1,6 @@
 #include "axp2101.h"
 #include "axp2101_registers.h"
+#include "ble_notify.h"
 #include "esp32_s3_touch_amoled_2_06.h"
 #include "esp_err.h"
 #include "esp_log.h"
@@ -17,6 +18,16 @@ pcf85063a_dev_t rtc_dev;
 volatile uint32_t step_count = 0;
 
 extern App watchface_app;
+
+static void notif_consumer_task(void *arg) {
+	char *msg;
+	while (1) {
+		if (xQueueReceive(notif_queue, &msg, portMAX_DELAY) == pdTRUE) {
+			ESP_LOGI("NotifConsumer", "Got: %s", msg);
+			free(msg); // we malloc'd it in the BLE callback — must free here
+		}
+	}
+}
 
 void app_main(void) {
 	ESP_ERROR_CHECK(bsp_i2c_init());
@@ -43,9 +54,7 @@ void app_main(void) {
 	axp2101_get_battery_percentage(&battery_pct);
 	ESP_LOGI(TAG, "Battery: %d%%", battery_pct);
 
-	xTaskCreate(imu_task, "imu", 4096, NULL, 4, NULL);
-	xTaskCreate(rtc_task, "rtc", 2048, NULL, 5, NULL);
-	xTaskCreate(power_task, "power", 2048, NULL, 3, NULL);
+	ESP_ERROR_CHECK(ble_notify_init());
 
 	lv_indev_t *touch = bsp_display_get_input_dev();
 	ESP_LOGI(TAG, "Touch device: %s", touch ? "FOUND" : "NOT FOUND");
@@ -53,6 +62,10 @@ void app_main(void) {
 	screen_manager_init(&g_screen_manager);
 	screen_manager_push(&g_screen_manager, &watchface_app);
 
-	// Drive on_tick periodically — separate small task, not blocking app_main
-	xTaskCreate(ui_tick_task, "ui_tick", 4096, &g_screen_manager, 2, NULL);
+	xTaskCreate(ui_tick_task, "ui_tick", 4096, &g_screen_manager, 5, NULL); // HIGHEST
+	xTaskCreate(imu_task, "imu", 4096, NULL, 3, NULL);
+	xTaskCreate(rtc_task, "rtc", 2048, NULL, 3, NULL);
+	xTaskCreate(power_task, "power", 2048, NULL, 2, NULL);
+	xTaskCreate(notif_consumer_task, "notif_consumer", 2048, NULL, 1,
+		    NULL); // LOWEST — truly background
 }

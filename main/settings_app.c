@@ -1,4 +1,5 @@
 #include "settings_app.h"
+#include "display/lv_display.h"
 #include "esp-bsp.h"
 #include "esp_log.h"
 #include "lvgl.h"
@@ -74,7 +75,7 @@ static void settings_on_exit(App *self) {
 static void settings_on_pause(App *self) {}
 static void settings_on_resume(App *self) {
 	SettingsState *s = (SettingsState *)self->state;
-	lv_scr_load(s->screen);
+	lv_screen_load(s->screen);
 }
 static void settings_on_tick(App *self) {}
 
