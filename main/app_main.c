@@ -4,6 +4,7 @@
 #include "esp32_s3_touch_amoled_2_06.h"
 #include "esp_err.h"
 #include "esp_log.h"
+#include "notif_history.h"
 #include "pcf85063a.h"
 #include "qmi8658.h"
 #include "screen_manager.h"
@@ -18,16 +19,6 @@ pcf85063a_dev_t rtc_dev;
 volatile uint32_t step_count = 0;
 
 extern App watchface_app;
-
-static void notif_consumer_task(void *arg) {
-	char *msg;
-	while (1) {
-		if (xQueueReceive(notif_queue, &msg, portMAX_DELAY) == pdTRUE) {
-			ESP_LOGI("NotifConsumer", "Got: %s", msg);
-			free(msg); // we malloc'd it in the BLE callback — must free here
-		}
-	}
-}
 
 void app_main(void) {
 	ESP_ERROR_CHECK(bsp_i2c_init());
@@ -58,6 +49,8 @@ void app_main(void) {
 
 	lv_indev_t *touch = bsp_display_get_input_dev();
 	ESP_LOGI(TAG, "Touch device: %s", touch ? "FOUND" : "NOT FOUND");
+
+	notif_history_init();
 
 	screen_manager_init(&g_screen_manager);
 	screen_manager_push(&g_screen_manager, &watchface_app);

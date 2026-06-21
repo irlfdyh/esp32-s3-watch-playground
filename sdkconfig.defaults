@@ -1,0 +1,28 @@
+# === Confirmed during debugging — see conversation history for why each matters ===
+
+# LVGL must use real FreeRTOS locking, not LV_OS_NONE
+CONFIG_LV_OS_FREERTOS=y
+
+# PSRAM required for display buffers
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+
+# Full CPU speed — narrows timing race windows
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+
+# Display: full-screen buffer, fixes tearing/corruption on this QSPI panel
+CONFIG_BSP_DISPLAY_LVGL_AVOID_TEAR=y
+CONFIG_BSP_DISPLAY_LVGL_FULL_REFRESH=y
+
+# Bluetooth: NimBLE, BLE only
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+
+# Compiler: -Os, NOT -O2 — O2 caused the dangerous relocation crash
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# Flash: matches actual board hardware (16MB)
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+
+# Power management OFF until esp_pm_configure() is actually implemented
+# CONFIG_PM_ENABLE is not set
