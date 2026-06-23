@@ -1,9 +1,11 @@
 #include "axp2101.h"
 #include "axp2101_registers.h"
 #include "ble_notify.h"
+#include "ble_secure.h"
 #include "esp32_s3_touch_amoled_2_06.h"
 #include "esp_err.h"
 #include "esp_log.h"
+#include "max30102.h"
 #include "notif_history.h"
 #include "pcf85063a.h"
 #include "qmi8658.h"
@@ -61,4 +63,12 @@ void app_main(void) {
 	xTaskCreate(power_task, "power", 2048, NULL, 2, NULL);
 	xTaskCreate(notif_consumer_task, "notif_consumer", 2048, NULL, 1,
 		    NULL); // LOWEST — truly background
+
+	// ── MAX30102 hardware init ─────────────────────────────────────────────
+	esp_err_t hr_ret = max30102_init(i2c_bus);
+	if (hr_ret != ESP_OK) {
+		ESP_LOGW(TAG, "MAX30102 not found (%d) — HR disabled", hr_ret);
+	} else {
+		max30102_start_task();
+	}
 }
